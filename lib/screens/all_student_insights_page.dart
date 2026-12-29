@@ -22,7 +22,7 @@ class _AllStudentInsightsPageState extends State<AllStudentInsightsPage> {
   static const List<String> _filters = [
     'All',
     'Web Development',
-    'Mobile Development',
+    'Mobile App Development',
     'Cybersecurity',
   ];
 

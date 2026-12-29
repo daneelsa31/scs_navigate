@@ -41,30 +41,38 @@ class StudentInsightService {
       final insights = snapshot.docs
           .map(StudentInsight.fromFirestore)
           .toList();
+
+      insights.sort((a, b) {
+        final aDate = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final bDate = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return bDate.compareTo(aDate);
+      });
+
+      const specializations = [
+        'Web Development',
+        'Mobile App Development',
+        'Cybersecurity',
+      ];
+
       final selected = <StudentInsight>[];
-      const defaults = {
-        'Web Development': 'Shan',
-        'Mobile App Development': 'Karen Angco',
-        'Cybersecurity': 'Adrian',
-      };
+      for (final specialization in specializations) {
+        final matching = insights.where((item) {
+          final value = item.specialization.toLowerCase();
+          if (specialization == 'Mobile App Development') {
+            return value == 'mobile app development' ||
+                value == 'mobile development';
+          }
+          return value == specialization.toLowerCase();
+        }).toList();
 
-      for (final specialization in defaults.keys) {
-        final featured = insights.where((item) =>
-            item.specialization.toLowerCase() == specialization.toLowerCase() &&
-            item.isFeatured);
-        if (featured.isNotEmpty) {
-          selected.add(featured.first);
-          continue;
-        }
+        if (matching.isEmpty) continue;
 
-        // Keep the previously selected GUIDE highlights visible until the
-        // admin explicitly assigns featured status in Firestore.
-        final preferredName = defaults[specialization]!.toLowerCase();
-        final fallback = insights.where((item) =>
-            item.specialization.toLowerCase() == specialization.toLowerCase() &&
-            item.studentName.toLowerCase().contains(preferredName));
-        if (fallback.isNotEmpty) selected.add(fallback.first);
+        // Use the admin-selected insight when available; otherwise use the
+        // most recently published insight for this specialization.
+        final featured = matching.where((item) => item.isFeatured);
+        selected.add(featured.isNotEmpty ? featured.first : matching.first);
       }
+
       return selected;
     });
   }

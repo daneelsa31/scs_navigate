@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../widgets/guide_cards.dart';
 import '../models/specialization.dart';
+import '../data/specializations_data.dart';
 import '../models/student_insight.dart';
 import '../services/student_insight_service.dart';
-import '../data/specializations_data.dart';
+import '../widgets/student_insight_card.dart';
+import 'all_student_insights_page.dart';
 class GuideView extends StatefulWidget {
   final void Function(Specialization) onSpecializationTap;
   const GuideView({super.key, required this.onSpecializationTap});
@@ -12,7 +14,6 @@ class GuideView extends StatefulWidget {
 }
 class _GuideViewState extends State<GuideView> {
   String _selectedProgram = 'BSIT';
-  final StudentInsightService _studentInsightService = StudentInsightService();
   final Set<int> _expandedFaqs = <int>{};
   bool _showAllFaqs = false;
   bool _showAllComparisonRows = false;
@@ -68,6 +69,8 @@ Widget build(BuildContext context) {
         _buildGuideHeader(),
         const SizedBox(height: 24),
         _buildProgramPathwaySection(),
+        const SizedBox(height: 18),
+        _buildGuideDisclaimer(),
         const SizedBox(height: 38),
         _buildSpecializationsSection(),
         const SizedBox(height: 22),
@@ -76,8 +79,6 @@ Widget build(BuildContext context) {
         _buildFaqSection(),
         const SizedBox(height: 38),
         _buildStudentInsightsSection(),
-        const SizedBox(height: 22),
-        _buildGuideDisclaimer(),
         const SizedBox(height: 20),
       ],
     ),
@@ -962,7 +963,7 @@ Widget build(BuildContext context) {
                         const SizedBox(width: 12),
                         const Expanded(
                           child: Text(
-                            'Professional Elective / AIoT',
+                            'Professional Elective',
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
@@ -990,12 +991,11 @@ Widget build(BuildContext context) {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'The Professional Elective is an academic course option '
-                      'designed to give students an additional area of learning '
-                      'outside the main IT specializations. In the current setup, '
-                      'the Professional Elective is AIoT, which introduces students '
-                      'to concepts that combine Artificial Intelligence and '
-                      'Internet of Things technologies.',
+                      'The Professional Elective is an academic course option that '
+                      'allows students to explore an additional area of learning '
+                      'outside the main IT specializations. Its subject or focus '
+                      'may vary depending on the curriculum and the faculty '
+                      'offering for a particular academic year or term.',
                       style: TextStyle(
                         fontSize: 13,
                         color: Color(0xFF64748B),
@@ -1034,9 +1034,9 @@ Widget build(BuildContext context) {
                           'BSCS and BSIS students who do not choose an IT specialization',
                     ),
                     const SizedBox(height: 20),
-                    // WHAT IS AIoT ABOUT?
+                    // CURRENT PROFESSIONAL ELECTIVE OFFERING
                     const Text(
-                      'What is AIoT about?',
+                      'Current Offering: AIoT',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -1045,11 +1045,13 @@ Widget build(BuildContext context) {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'AIoT, or Artificial Intelligence of Things, combines '
+                      'For the current offering, the Professional Elective focuses on '
+                      'AIoT (Artificial Intelligence of Things), which combines '
                       'connected devices with intelligent systems. It explores '
                       'how devices can collect data, communicate with one another, '
                       'and use intelligent processing to support automation, '
-                      'monitoring, and smarter decision-making.',
+                      'monitoring, and smarter decision-making. This is the current '
+                      'offering and may change in future curriculum offerings.',
                       style: TextStyle(
                         fontSize: 13,
                         color: Color(0xFF64748B),
@@ -1357,7 +1359,7 @@ Widget build(BuildContext context) {
       {
         'question': 'When do I choose my specialization?',
         'answer':
-            'You choose your specialization before you begin taking your SP-ELEC subjects, which start in 2nd Year, 2nd Semester. Follow the schedule and instructions provided by SCS for the official selection process.',
+            'You choose your specialization upon enrollment, which start in 2nd Year, 2nd Semester. Follow the schedule and instructions provided by SCS for the official selection process.',
       },
       {
         'question': 'How many semesters will I take my chosen specialization?',
@@ -1607,82 +1609,106 @@ Widget build(BuildContext context) {
   
 
 Widget _buildStudentInsightsSection() {
-  const specializations = [
-    'Web Development',
-    'Mobile App Development',
-    'Cybersecurity',
-  ];
+  final insightService = StudentInsightService();
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text(
-        '💬 Student Insights',
-        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Expanded(
+            child: Text(
+              '💬 Student Insights',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const AllStudentInsightsPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+            label: const Text('View all'),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFFF55D95),
+              textStyle: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
       ),
       const SizedBox(height: 4),
       const Text(
-        'A featured perspective from each specialization.',
-        style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+        'What SCS students wish they knew earlier.',
+        style: TextStyle(
+          fontSize: 13,
+          color: Color(0xFF64748B),
+        ),
       ),
       const SizedBox(height: 16),
       StreamBuilder<List<StudentInsight>>(
-        stream: _studentInsightService.getFeaturedInsights(),
+        stream: insightService.getFeaturedInsights(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(color: Color(0xFFF55D95)),
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: Color(0xFFF55D95),
+                ),
               ),
             );
           }
+
           if (snapshot.hasError) {
-            return const Text(
-              'Student insights are temporarily unavailable.',
-              style: TextStyle(color: Color(0xFF64748B)),
+            return _buildInsightsMessage(
+              'Student insights could not be loaded right now. Please try again later.',
             );
           }
 
-          final featured = snapshot.data ?? <StudentInsight>[];
-          final cards = specializations.map((specialization) {
-            final insight = featured.cast<StudentInsight?>().firstWhere(
-              (item) => item?.specialization.toLowerCase() == specialization.toLowerCase(),
-              orElse: () => null,
+          final insights = snapshot.data ?? <StudentInsight>[];
+          if (insights.isEmpty) {
+            return _buildInsightsMessage(
+              'Featured student insights will appear here once selected by the GUIDE administrators.',
             );
-            if (insight == null) {
-              return _SectionInsightCard(
-                quote: 'A featured student insight for $specialization will appear here.',
-                author: specialization,
-              );
-            }
-            return _SectionInsightCard(
-              quote: insight.shortInsight,
-              author: '${insight.studentName} • ${insight.specialization}',
-            );
-          }).toList();
+          }
+
+          final previewInsights = insights.take(3).toList();
 
           return LayoutBuilder(
             builder: (context, constraints) {
-              if (constraints.maxWidth < 700) {
+              final isSmall = constraints.maxWidth < 700;
+              if (isSmall) {
                 return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < cards.length; i++) ...[
-                      cards[i],
-                      if (i != cards.length - 1) const SizedBox(height: 12),
-                    ],
-                  ],
+                  children: previewInsights
+                      .map(
+                        (insight) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: StudentInsightCard(insight: insight),
+                        ),
+                      )
+                      .toList(),
                 );
               }
+
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < cards.length; i++) ...[
-                    Expanded(child: cards[i]),
-                    if (i != cards.length - 1) const SizedBox(width: 16),
-                  ],
-                ],
+                children: previewInsights
+                    .map(
+                      (insight) => Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 12),
+                          child: StudentInsightCard(insight: insight),
+                        ),
+                      ),
+                    )
+                    .toList(),
               );
             },
           );
@@ -1692,53 +1718,40 @@ Widget _buildStudentInsightsSection() {
   );
 }
 
-
 Widget _buildGuideDisclaimer() {
   return Container(
     width: double.infinity,
+    margin: const EdgeInsets.symmetric(horizontal: 2),
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF1F6),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFFBCFE0)),
+      color: const Color(0xFFFFF7FA),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: const Color(0xFFF3C5D5)),
     ),
-    child: Row(
+    child: const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(
-          Icons.info_outline_rounded,
-          color: Color(0xFFE64980),
-          size: 22,
+        Row(
+          children: [
+            Icon(Icons.info_outline_rounded, color: Color(0xFFF55D95), size: 19),
+            SizedBox(width: 8),
+            Text(
+              'A Note About This Guide',
+              style: TextStyle(
+                color: Color(0xFF071E4B),
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'A Note About This Guide',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF9F315D),
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'GUIDE is a student-created supplementary reference compiled '
-                'from available reliable sources and firsthand student experiences. '
-                'Although we strive to keep the information accurate and helpful, '
-                'details may change as curricula and departmental guidelines are '
-                'updated. For official and up-to-date information, please consult '
-                'the SCS Department or its authorized faculty representatives '
-                'before making your specialization decision.',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  height: 1.55,
-                  color: Color(0xFF64748B),
-                ),
-              ),
-            ],
+        SizedBox(height: 9),
+        Text(
+          'The information presented in GUIDE is intended to serve as a supplementary reference for SCS students exploring their specialization options. It is based on available and reliable sources, as well as the accumulated knowledge, experiences, and insights shared by senior students from previous academic years. While efforts have been made to provide accurate and helpful information, some details may change depending on curriculum updates and departmental guidelines. Students are encouraged to consult the SCS Department and its authorized faculty representatives for official and up-to-date information before making their specialization decisions.',
+          style: TextStyle(
+            color: Color(0xFF64748B),
+            fontSize: 12,
+            height: 1.55,
           ),
         ),
       ],
@@ -1746,6 +1759,25 @@ Widget _buildGuideDisclaimer() {
   );
 }
 
+Widget _buildInsightsMessage(String message) {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFF7FA),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: const Color(0xFFDCE5EF)),
+    ),
+    child: Text(
+      message,
+      style: const TextStyle(
+        fontSize: 13,
+        color: Color(0xFF64748B),
+        height: 1.5,
+      ),
+    ),
+  );
+}
 
   // ============================================================
   // PROGRAM INFORMATION
