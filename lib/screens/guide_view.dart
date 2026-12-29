@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../widgets/guide_cards.dart';
 import '../models/specialization.dart';
+import '../models/student_insight.dart';
+import '../services/student_insight_service.dart';
 import '../data/specializations_data.dart';
 class GuideView extends StatefulWidget {
   final void Function(Specialization) onSpecializationTap;
@@ -10,6 +12,7 @@ class GuideView extends StatefulWidget {
 }
 class _GuideViewState extends State<GuideView> {
   String _selectedProgram = 'BSIT';
+  final StudentInsightService _studentInsightService = StudentInsightService();
   final Set<int> _expandedFaqs = <int>{};
   bool _showAllFaqs = false;
   bool _showAllComparisonRows = false;
@@ -36,7 +39,7 @@ class _GuideViewState extends State<GuideView> {
       case 'Web Development':
         _scrollToKey(_webSpecializationKey);
         break;
-      case 'Mobile Development':
+      case 'Mobile App Development':
         _scrollToKey(_mobileSpecializationKey);
         break;
       case 'Cybersecurity':
@@ -73,6 +76,8 @@ Widget build(BuildContext context) {
         _buildFaqSection(),
         const SizedBox(height: 38),
         _buildStudentInsightsSection(),
+        const SizedBox(height: 22),
+        _buildGuideDisclaimer(),
         const SizedBox(height: 20),
       ],
     ),
@@ -763,7 +768,7 @@ Widget build(BuildContext context) {
                 title: mobileDevelopmentSpec.title,
                 description:
                     'Create cross-platform apps and interactive mobile experiences.',
-                actionText: 'EXPLORE MOBILE DEVELOPMENT →',
+                actionText: 'EXPLORE MOBILE APP DEVELOPMENT →',
                 onTap: () {
                   widget.onSpecializationTap(mobileDevelopmentSpec);
                 },
@@ -1225,7 +1230,7 @@ Widget build(BuildContext context) {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    'Mobile Development',
+                    'Mobile App Development',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -1388,12 +1393,12 @@ Widget build(BuildContext context) {
       {
         'question': 'Do BSGD and ACT students need to choose a specialization?',
         'answer':
-            'No. BSGD and ACT follow their prescribed curriculum and do not choose from the Web Development, Mobile Development, or Cybersecurity tracks.',
+            'No. BSGD and ACT follow their prescribed curriculum and do not choose from the Web Development, Mobile App Development, or Cybersecurity tracks.',
       },
       {
         'question': 'Is the Professional Elective another specialization?',
         'answer':
-            'No. The Professional Elective is separate from the Web Development, Mobile Development, and Cybersecurity specialization tracks.',
+            'No. The Professional Elective is separate from the Web Development, Mobile App Development, and Cybersecurity specialization tracks.',
       },
       {
         'question': 'How many subjects are there in one specialization?',
@@ -1599,51 +1604,149 @@ Widget build(BuildContext context) {
   // ============================================================
   // STUDENT INSIGHTS
   // ============================================================
-  Widget _buildStudentInsightsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          '💬 Student Insights',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'What SCS Seniors Wish They Knew Earlier.',
-          style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-        ),
-        const SizedBox(height: 16),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isSmall = constraints.maxWidth < 700;
-            const insight1 = InsightCard(
-              quote:
-                  "I wish I knew more about the required skills before picking my track. Building small weekend projects early helps you realize whether you enjoy frontend or databases.",
-              author: "— 4th Year BSIT — Web Development Track",
+  
+
+Widget _buildStudentInsightsSection() {
+  const specializations = [
+    'Web Development',
+    'Mobile App Development',
+    'Cybersecurity',
+  ];
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text(
+        '💬 Student Insights',
+        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+      ),
+      const SizedBox(height: 4),
+      const Text(
+        'A featured perspective from each specialization.',
+        style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+      ),
+      const SizedBox(height: 16),
+      StreamBuilder<List<StudentInsight>>(
+        stream: _studentInsightService.getFeaturedInsights(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(color: Color(0xFFF55D95)),
+              ),
             );
-            const insight2 = InsightCard(
-              quote:
-                  "Participate in at least one COMPASS hackathon per year. The network you build with seniors and industry mentors is priceless.",
-              author: "— 4th Year BSIS — Business Analytics",
+          }
+          if (snapshot.hasError) {
+            return const Text(
+              'Student insights are temporarily unavailable.',
+              style: TextStyle(color: Color(0xFF64748B)),
             );
-            if (isSmall) {
-              return const Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [insight1, SizedBox(height: 16), insight2],
+          }
+
+          final featured = snapshot.data ?? <StudentInsight>[];
+          final cards = specializations.map((specialization) {
+            final insight = featured.cast<StudentInsight?>().firstWhere(
+              (item) => item?.specialization.toLowerCase() == specialization.toLowerCase(),
+              orElse: () => null,
+            );
+            if (insight == null) {
+              return _SectionInsightCard(
+                quote: 'A featured student insight for $specialization will appear here.',
+                author: specialization,
               );
             }
-            return const Row(
-              children: [
-                Expanded(child: insight1),
-                SizedBox(width: 16),
-                Expanded(child: insight2),
-              ],
+            return _SectionInsightCard(
+              quote: insight.shortInsight,
+              author: '${insight.studentName} • ${insight.specialization}',
             );
-          },
+          }).toList();
+
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 700) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < cards.length; i++) ...[
+                      cards[i],
+                      if (i != cards.length - 1) const SizedBox(height: 12),
+                    ],
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    Expanded(child: cards[i]),
+                    if (i != cards.length - 1) const SizedBox(width: 16),
+                  ],
+                ],
+              );
+            },
+          );
+        },
+      ),
+    ],
+  );
+}
+
+
+Widget _buildGuideDisclaimer() {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFF1F6),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFFBCFE0)),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.info_outline_rounded,
+          color: Color(0xFFE64980),
+          size: 22,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'A Note About This Guide',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF9F315D),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'GUIDE is a student-created supplementary reference compiled '
+                'from available reliable sources and firsthand student experiences. '
+                'Although we strive to keep the information accurate and helpful, '
+                'details may change as curricula and departmental guidelines are '
+                'updated. For official and up-to-date information, please consult '
+                'the SCS Department or its authorized faculty representatives '
+                'before making your specialization decision.',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.55,
+                  color: Color(0xFF64748B),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
-    );
-  }
+    ),
+  );
+}
+
+
   // ============================================================
   // PROGRAM INFORMATION
   // ============================================================
@@ -1709,7 +1812,7 @@ Widget build(BuildContext context) {
       case 'BSIT':
       case 'BSCS':
       case 'BSIS':
-        return ['Web Development', 'Mobile Development', 'Cybersecurity'];
+        return ['Web Development', 'Mobile App Development', 'Cybersecurity'];
       case 'ACT':
       case 'BSGD':
         return [];
@@ -1768,6 +1871,134 @@ class _ElectiveBullet extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+
+class _SectionInsightCard extends StatelessWidget {
+  final String quote;
+  final String author;
+
+  const _SectionInsightCard({
+    required this.quote,
+    required this.author,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFDCE5EF),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.format_quote_rounded,
+            color: Color(0xFFF55D95),
+            size: 28,
+          ),
+          const SizedBox(height: 6),
+
+          _ExpandableInsightText(text: quote),
+
+          const SizedBox(height: 12),
+          Text(
+            '— $author',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF071E4B),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class _ExpandableInsightText extends StatefulWidget {
+  final String text;
+
+  const _ExpandableInsightText({
+    required this.text,
+  });
+
+  @override
+  State<_ExpandableInsightText> createState() =>
+      _ExpandableInsightTextState();
+}
+
+class _ExpandableInsightTextState
+    extends State<_ExpandableInsightText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const textStyle = TextStyle(
+          fontSize: 13,
+          color: Color(0xFF334155),
+          height: 1.55,
+          fontStyle: FontStyle.italic,
+        );
+
+        final painter = TextPainter(
+          text: TextSpan(
+            text: widget.text,
+            style: textStyle,
+          ),
+          textDirection: Directionality.of(context),
+          maxLines: 4,
+        )..layout(maxWidth: constraints.maxWidth);
+
+        final isLong = painter.didExceedMaxLines;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '“${widget.text}”',
+              style: textStyle,
+              maxLines: _expanded ? null : 4,
+              overflow: _expanded
+                  ? TextOverflow.visible
+                  : TextOverflow.ellipsis,
+            ),
+            if (isLong)
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    _expanded = !_expanded;
+                  });
+                },
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: const Color(0xFFF55D95),
+                ),
+                child: Text(
+                  _expanded ? 'Read less' : 'Read more',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

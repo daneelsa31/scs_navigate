@@ -141,7 +141,7 @@ class _AdminLoginState extends State<AdminLogin> {
                   const SizedBox(height: 8),
 
                   const Text(
-                    'Sign in to manage COMPASS opportunities.',
+                    'Sign in to manage COMPASS opportunities and student insights.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: lightText,

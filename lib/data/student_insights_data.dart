@@ -17,7 +17,7 @@ List<StudentInsight> studentInsightsFor(String specializationTitle) {
     return const [
       StudentInsight(
         quote:
-            'I wish I had practiced connecting the frontend to a database earlier. Once I understood how the whole flow worked, the projects became much easier to understand.',
+            'Before taking the Web Development specialization, I expected to learn more about creating dynamic websites and apps with cool animations and functionalities. So far, I’ve learned that web development takes a lot of hard work, self-study, creativity, and problem-solving skills. Watching YouTube tutorials has also been a big help, especially when debugging errors, designing database relationships, and creating database models. For me, the back-end side of web development is probably the most challenging because it involves a lot of terms and concepts to memorize and understand thoroughly. On the bright side, what I enjoy most is seeing my code actually run and turn into a functional website where buttons work, SQL procedures execute correctly, and CRUD operations function as intended. I also enjoy designing the front end, especially choosing color schemes and adding animations and visual effects. My advice to students who are considering this specialization is to be willing to learn, practice consistently, and not be afraid of making mistakes because they’re part of the learning process. Most importantly, use AI responsibly. For me, success in this specialization isn’t just about being naturally good at the subject; what matters most is your willingness to improve, learn, and explore.',
         author: '— Sample: 4th Year BSIT, Web Development',
       ),
       StudentInsight(
@@ -38,17 +38,17 @@ List<StudentInsight> studentInsightsFor(String specializationTitle) {
       StudentInsight(
         quote:
             'I wish I had become comfortable with state management and APIs earlier. Those two things appear in many app features once projects become more complex.',
-        author: '— Sample: 4th Year BSIT, Mobile Development',
+        author: '— Sample: 4th Year BSIT, Mobile App Development',
       ),
       StudentInsight(
         quote:
             'Test your app on different screen sizes from the beginning. Fixing responsiveness at the very end can take more time than expected.',
-        author: '— Sample: SCS Senior, Mobile Development',
+        author: '— Sample: SCS Senior, Mobile App Development',
       ),
       StudentInsight(
         quote:
             'Do not be afraid to build small apps before the major projects. Even a simple login, notes, or maps app can teach you a lot about how Flutter projects are structured.',
-        author: '— Sample: SCS Senior, Mobile Development',
+        author: '— Sample: SCS Senior, Mobile App Development',
       ),
     ];
   }
@@ -57,7 +57,7 @@ List<StudentInsight> studentInsightsFor(String specializationTitle) {
     return const [
       StudentInsight(
         quote:
-            'Networking and Linux fundamentals matter a lot. Security tools make more sense when you understand what the system and network are doing underneath.',
+            '',
         author: '— Sample: 4th Year BSIT, Cybersecurity',
       ),
       StudentInsight(

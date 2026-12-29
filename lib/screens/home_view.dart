@@ -187,7 +187,7 @@ class HomeView extends StatelessWidget {
                   icon: Icons.menu_book_rounded,
                   title: 'GUIDE',
                   subtitle:
-                      'Programs, pathways,\nand specializations',
+                      'Explore specializations, insights, and projects',
                   accentColor: pink,
                   onTap: () => onNavigate(1),
                 ),
@@ -200,7 +200,7 @@ class HomeView extends StatelessWidget {
                   icon: Icons.explore_rounded,
                   title: 'COMPASS',
                   subtitle:
-                      'Opportunities beyond\nthe classroom',
+                      'Discover opportunities and gain experience',
                   accentColor: navy,
                   onTap: () => onNavigate(2),
                 ),

@@ -104,19 +104,19 @@ final Specialization webDevelopmentSpec = Specialization(
 
 // ============================================================
 
-// MOBILE DEVELOPMENT
+// MOBILE APP DEVELOPMENT
 
 // ============================================================
 
 final Specialization mobileDevelopmentSpec = Specialization(
-  title: 'Mobile Development',
+  title: 'Mobile App Development',
 
   subtitle: 'Build cross-platform applications with Flutter.',
 
   icon: Icons.phone_android,
 
   whatIsIt:
-      'Mobile Development focuses on creating applications for phones and other devices using Flutter. You will learn how to design app screens, manage app data, connect apps to online services, and gradually build more advanced mobile applications.',
+      'Mobile App Development focuses on creating applications for phones and other devices using Flutter. You will learn how to design app screens, manage app data, connect apps to online services, and gradually build more advanced mobile applications.',
 
   whatWillILearn: [
     'Build cross-platform applications using Flutter and Dart.',
@@ -176,7 +176,7 @@ final Specialization mobileDevelopmentSpec = Specialization(
   ],
 
   isItForMe:
-      'You may enjoy Mobile Development if you like creating apps that people can use directly on their phones and enjoy combining programming with interface design.',
+      'You may enjoy Mobile App Development if you like creating apps that people can use directly on their phones and enjoy combining programming with interface design.',
 
   expectText:
       'Expect frequent Flutter and Dart coding, screen design, testing, debugging, and project work that becomes more advanced over time.',
@@ -191,7 +191,7 @@ final Specialization mobileDevelopmentSpec = Specialization(
     'Application Deployment',
   ],
 
-  // Replace this with the official Mobile Development presentation link.
+  // Replace this with the official Mobile App Development presentation link.
   presentationUrl: 'https://ahdzlee.github.io/usjr-mobile-cybsec-track/',
 
   // ----------------------------------------------------------

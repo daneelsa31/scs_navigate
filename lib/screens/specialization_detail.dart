@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/specialization.dart';
 import '../widgets/sample_project_section.dart';
-import '../data/student_insights_data.dart';
+import '../services/student_insight_service.dart';
+import '../models/student_insight.dart';
+import '../widgets/student_insight_card.dart';
 class SpecializationDetailScreen extends StatefulWidget {
   final Specialization spec;
   final VoidCallback onBack;
@@ -748,10 +750,10 @@ class _SpecializationDetailScreenState
     final title = widget.spec.title.toLowerCase();
     if (title.contains('web')) {
       return const [
-        'Regular coding exercises and projects that combine frontend, backend, and database work.',
-        'Frequent debugging of browser, server, database, and integration problems.',
-        'Building responsive interfaces and connecting them to real application logic.',
-        'Team projects, version control, deadlines, and presenting a working web system.',
+        'Regular classroom discussions followed by coding exercises to practice and apply the lessons.',
+        'Hands-on skill practice after completing final projects to reinforce web development concepts.',
+        'Learning to build responsive interfaces and connect front-end components with back-end logic and databases.',
+        'Individual final projects that allow students to apply their web development skills independently.',
       ];
     }
     if (title.contains('mobile')) {
@@ -838,15 +840,15 @@ class _SpecializationDetailScreenState
   // ============================================================
   // Curriculum has been removed.
   //
-  // New tab order:
-  // 0 = Sample Projects
-  // 1 = Career Paths
-  // 2 = Student Insights
+  // Tab order:
+  // 0 = Student Insights
+  // 1 = Sample Projects
+  // 2 = Career Paths
   Widget _buildTabs(bool isMobile) {
     final tabs = [
+      ('Student Insights', Icons.chat_bubble_outline),
       ('Sample Projects', Icons.folder_open_outlined),
       ('Career Paths', Icons.business_center),
-      ('Student Insights', Icons.chat_bubble_outline),
     ];
     if (isMobile) {
       return GridView.builder(
@@ -915,11 +917,11 @@ class _SpecializationDetailScreenState
   Widget _buildTabContent(bool isMobile) {
     switch (_selectedTab) {
       case 0:
-        return _buildSampleProjectsTab(isMobile);
-      case 1:
-        return _buildCareerTab(isMobile);
-      case 2:
         return _buildStudentInsightsTab();
+      case 1:
+        return _buildSampleProjectsTab(isMobile);
+      case 2:
+        return _buildCareerTab(isMobile);
       default:
         return _buildSampleProjectsTab(isMobile);
     }
@@ -997,55 +999,82 @@ class _SpecializationDetailScreenState
   // ============================================================
   // STUDENT INSIGHTS
   // ============================================================
-  Widget _buildStudentInsightsTab() {
-    final insights = studentInsightsFor(widget.spec.title);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ...insights.map(
-          (insight) => Container(
-            width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFDCE5EF)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.format_quote_rounded,
-                  color: Color(0xFFF55D95),
-                  size: 28,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  insight.quote,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF334155),
-                    height: 1.55,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  insight.author,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF071E4B),
-                  ),
-                ),
-              ],
+  
+
+Widget _buildStudentInsightsTab() {
+  final service = StudentInsightService();
+
+  return StreamBuilder<List<StudentInsight>>(
+    stream: service.getPublishedInsights(
+      specialization: widget.spec.title,
+    ),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 32),
+          child: Center(
+            child: CircularProgressIndicator(
+              color: Color(0xFFF55D95),
             ),
           ),
-        ),
-      ],
-    );
-  }
+        );
+      }
+
+      if (snapshot.hasError) {
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF1F6),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFDCE5EF)),
+          ),
+          child: const Text(
+            'Student insights could not be loaded right now. Please try again later.',
+            style: TextStyle(
+              fontSize: 13,
+              color: Color(0xFF64748B),
+              height: 1.5,
+            ),
+          ),
+        );
+      }
+
+      final insights = snapshot.data ?? <StudentInsight>[];
+
+      if (insights.isEmpty) {
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFDCE5EF)),
+          ),
+          child: const Text(
+            'Student insights for this specialization will appear here once they are published.',
+            style: TextStyle(
+              fontSize: 13,
+              color: Color(0xFF64748B),
+              height: 1.5,
+            ),
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: insights
+            .map((insight) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: StudentInsightCard(insight: insight),
+                ))
+            .toList(),
+      );
+    },
+  );
+}
+
   // ============================================================
   // SAMPLE PROJECTS
   // ============================================================
@@ -1078,3 +1107,4 @@ class _SpecializationDetailScreenState
     );
   }
 }
+

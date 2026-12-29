@@ -851,7 +851,7 @@ class _CompassViewState extends State<CompassView> {
         ),
         SizedBox(height: 10),
         Text(
-          'Participated in a COMPASS Opportunity?',
+          'Participated in an Opportunity?',
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,

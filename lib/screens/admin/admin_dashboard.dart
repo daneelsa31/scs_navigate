@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../models/opportunity.dart';
 import '../../services/opportunity_service.dart';
 import 'opportunity_form.dart';
+import 'student_insights_admin.dart';
 
 class AdminDashboard extends StatefulWidget {
   final VoidCallback onLogout;
@@ -118,12 +119,30 @@ class _AdminDashboardState
         backgroundColor: navy,
         foregroundColor: Colors.white,
         title: const Text(
-          'COMPASS Admin',
+          'SCS Navigate Admin',
           style: TextStyle(
             fontWeight: FontWeight.w800,
           ),
         ),
         actions: [
+          TextButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const StudentInsightsAdmin(),
+                ),
+              );
+            },
+            icon: const Icon(
+              Icons.chat_bubble_outline_rounded,
+              color: Colors.white,
+            ),
+            label: const Text(
+              'Student Insights',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
           TextButton.icon(
             onPressed: _logout,
             icon: const Icon(
@@ -132,9 +151,7 @@ class _AdminDashboardState
             ),
             label: const Text(
               'Logout',
-              style: TextStyle(
-                color: Colors.white,
-              ),
+              style: TextStyle(color: Colors.white),
             ),
           ),
           const SizedBox(width: 16),
